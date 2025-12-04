@@ -1,33 +1,6 @@
 import styled from "styled-components";
 import { StageStatus, type Scenario } from "../types"
-
-const scenario_data : Scenario = { // Scenario = Unit
-    id: 1,                  // Scenario ID
-    title:"#1 기본 인사",    // Scenario Title
-    subtitle:"#1 Basic Greetings",
-    stages: [
-        {
-            id:1,
-            lesson:"오늘도 힘차 공부 할까?",
-            status:StageStatus.COMPLETED
-        },
-        {
-            id:2,
-            lesson:"연습하기",
-            status:StageStatus.CURRENT
-        },
-        {
-            id:3,
-            lesson:"이야기",
-            status:StageStatus.LOCKED
-        },
-        {
-            id:4,
-            lesson:"보물 상자",
-            status:StageStatus.LOCKED
-        },
-    ]
-}
+import { scenario_data } from "../data/data";
 
 const MainBox = styled.div`
     padding: 20px;
@@ -39,7 +12,6 @@ const MainBox = styled.div`
         padding: 15px;
     }
 `;
-
 
 const Greeting = styled.div`
     font-size: 22px;
@@ -83,28 +55,25 @@ const GamePath = styled.div`
     min-height: 600px;
 `;
 
-const LessonStage = styled.div<{$direction:number, $status:StageStatus}>`
+const LessonStage = styled.div<{$direction:number}>`
     position: relative;
     margin: 50px 0;
     display: flex;
-    justify-content: ${props => (props.$direction % 4 == 1) ? "flex-end" : 
-                                (props.$direction % 4 == 3) ? "flex-start" : "center" };
-    padding-right: ${props => (props.$direction % 4 == 3) ? "30px" : "0px" };
-    padding-left: ${props => (props.$direction % 4 == 1) ? "30px" : "0px" };
     align-items: center;
     z-index: 5;
-    background: ${props => (props.$status == StageStatus.COMPLETED) ? "linear-gradient(135deg, #58cc02, #7ed321)":
-                           (props.$status == StageStatus.CURRENT) ? "linear-gradient(135deg, #ff9600, #ffc107)":
-                           (props.$status == StageStatus.LOCKED) ? "#d0d0d0": ""};
 
+    justify-content: ${props => (props.$direction % 4 == 1) ? "flex-end" : 
+                                (props.$direction % 4 == 3) ? "flex-start" : "center" };
+    padding-right: ${props => (props.$direction % 4 == 1) ? "30px" : "0px" };
+    padding-left: ${props => (props.$direction % 4 == 3) ? "30px" : "0px" };
     @media (max-width: 360px) {
         padding-left: 15px;
     }
 `;
 
-const LessonNode = styled.div`
-    width: 70px;
-    height: 70px;
+const LessonNode = styled.div<{$status:StageStatus,$is_boss:boolean, $is_traasure:boolean}>`
+    width: ${props => (props.$is_boss) ? "85px":"70px"};
+    height: ${props => (props.$is_boss) ? "85px":"70px"};
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -115,8 +84,20 @@ const LessonNode = styled.div`
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(0,0,0,0.15);
     z-index: 10;
-`;
+    background: ${props => (props.$status == StageStatus.COMPLETED) ? "linear-gradient(135deg, #58cc02, #7ed321)":
+                           (props.$status == StageStatus.CURRENT) ? "linear-gradient(135deg, #ff9600, #ffc107)":
+                           (props.$status == StageStatus.LOCKED) ? "#d0d0d0": 
+                           (props.$status == StageStatus.BOSS) ? "linear-gradient(135deg, #e53935, #c62828)": ""};
+    box-shadow: ${props => (props.$status == StageStatus.CURRENT) ? "0 6px 20px rgba(255, 150, 0, 0.4)":""};
+    box-shadow: ${props => (props.$is_boss) ? "0 8px 25px rgba(229, 57, 53, 0.4)": ""};
+    background: ${props => (props.$is_traasure) ? "linear-gradient(135deg, #ffd700, #ffed4e)":""};
 
+    cursor: ${props => (props.$status == StageStatus.LOCKED) ? "not-allowed":""};
+
+    &:hover{
+        transform: scale(1.1);
+    }
+`;
 const LessonLabel = styled.div`
     position: absolute;
     top: 80px;
@@ -128,7 +109,28 @@ const LessonLabel = styled.div`
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     font-weight: 600;
 `;
+const GuideAvata = styled.div`
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 45px;
+    animation: bounce 2s infinite;
+`;
+const GuideBubble = styled.div<{$direction:number}>`
+    position: absolute;
+    background: white;
+    border: 2px solid #58cc02;
+    border-radius: 15px;
+    padding: 8px 15px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    top: -30px;
+    right: ${props => (props.$direction % 4 == 1) ? "20px" : 
+                      (props.$direction % 4 == 3) ? "-148px" : "-64px" };
 
+`;
 export default function Scenario(){
     return(
         <MainBox>
@@ -141,10 +143,13 @@ export default function Scenario(){
             <GamePath>
     {
         scenario_data.stages.map((stage, index) =>
-                <LessonStage $direction={index} $status={stage.status} key={stage.id}>
-                    <LessonNode>
-                        ✓
-                        <LessonLabel>{stage.lesson}</LessonLabel>
+                <LessonStage $direction={index} key={stage.id}>
+                    <LessonNode $status={stage.status} $is_boss={stage.is_boss} $is_traasure={stage.is_treasure}>
+                        {stage.icon}
+                        {stage.status === StageStatus.CURRENT ? <GuideAvata>
+                            🐯<GuideBubble $direction={index}>오늘도 열심히 공부합시다!</GuideBubble>
+                        </GuideAvata>:null}
+                        <LessonLabel>{stage.subject}</LessonLabel>
                     </LessonNode>
                 </LessonStage>
         )
