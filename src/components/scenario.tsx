@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { StageStatus, type Scenario } from "../types"
 import { scenario_data } from "../data/data";
+import { useStageStore } from "../zustand";
 
 const MainBox = styled.div`
     padding: 20px;
@@ -132,6 +133,8 @@ const GuideBubble = styled.div<{$direction:number}>`
 
 `;
 export default function Scenario(){
+    // const stage_id = useStageStore(state => state.stage_id);
+    const setStage = useStageStore(state => state.setStage)
     return(
         <MainBox>
             <Greeting>한글사랑, 김철수님!</Greeting>
@@ -143,7 +146,7 @@ export default function Scenario(){
             <GamePath>
     {
         scenario_data.stages.map((stage, index) =>
-                <LessonStage $direction={index} key={stage.id}>
+                <LessonStage $direction={index} key={stage.id} onClick={() => setStage(stage.id)}>
                     <LessonNode $status={stage.status} $is_boss={stage.is_boss} $is_traasure={stage.is_treasure}>
                         {stage.icon}
                         {stage.status === StageStatus.CURRENT ? <GuideAvata>

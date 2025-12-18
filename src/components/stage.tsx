@@ -1,4 +1,8 @@
 import styled from "styled-components"
+import { useStageStore } from "../zustand";
+import { useEffect, useState } from "react";
+import { scenario_data } from "../data/data";
+import type { Stage } from "../types";
 
 const Header = styled.div`
     padding: 15px 20px;
@@ -210,11 +214,26 @@ const Tip = styled.span`
     margin-top: 10px;
     font-weight: 500;
 `;
-export default function Stage(){
+interface StageProp{
+    stage_id:number
+}
+export default function Stage({stage_id}:StageProp){
+    const [stage_data, setStageData] = useState<Stage|null>(null);
+    // const [scenario_id, stage_id] = useStageStore(state => [state.scenario_id, state.stage_id]);
+    const clearStage = useStageStore(state => state.clearStage);
+
+    useEffect(() => {
+        if(stage_id != 0){
+            const _stages = scenario_data.stages.filter(stage => stage.id === stage_id);
+            if(_stages.length > 0)
+                setStageData(_stages[0])
+        }
+    },[stage_id])
+    console.log(stage_data);
     return(
     <div>
         <Header>
-            <BackBtn>←</BackBtn>
+            <BackBtn onClick={()=>clearStage()}>←</BackBtn>
             <ProgressBar>
                 <ProgressFill></ProgressFill>
             </ProgressBar>
@@ -223,11 +242,11 @@ export default function Stage(){
         <StageContent>
             <ExerciseCard>
                 <GuideAvata>🐯</GuideAvata>                
-                <CardTitle>[말기] 앤습]</CardTitle>
-                <CardSubtitle>아래 무실을 첫고 국쩨래 보요.</CardSubtitle>
-                <CardSentence>채이 책성 위어 이습니다.</CardSentence>
-                <Pronunciation>(Chaeg-i chaeg-sang wi e issseullnida)</Pronunciation>
-                <AudioButton>🔊 하인만 음선 듣기</AudioButton>
+                <CardTitle>[{stage_data?.lesson.title}]</CardTitle>
+                <CardSubtitle>{stage_data?.lesson.subtitle}</CardSubtitle>
+                <CardSentence>{stage_data?.lesson.content}</CardSentence>
+                <Pronunciation>({stage_data?.lesson.addition})</Pronunciation>
+                <AudioButton>🔊 음성 듣기</AudioButton>
             </ExerciseCard>
 
             <MicControls>
